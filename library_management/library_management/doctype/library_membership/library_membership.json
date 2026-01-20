@@ -75,7 +75,8 @@
    "fieldname": "payment_id",
    "fieldtype": "Link",
    "label": "Payment ID",
-   "options": "Payment Entry"
+   "options": "Payment Entry",
+   "read_only": 1
   },
   {
    "fieldname": "status",
@@ -88,7 +89,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-19 12:26:18.793854",
+ "modified": "2026-01-21 00:34:55.345720",
  "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Library Membership",

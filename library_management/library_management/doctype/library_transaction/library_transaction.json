@@ -7,31 +7,23 @@
  "engine": "InnoDB",
  "field_order": [
   "library_transaction_section",
-  "article",
   "library_member",
   "type",
   "date",
   "membership_end_date",
   "column_break_gpct",
-  "available_copies",
   "return_date",
   "amended_from",
   "no_of_books_issue",
-  "is_returned"
+  "is_returned",
+  "issued_article_details_section",
+  "table_lcwn"
  ],
  "fields": [
   {
    "fieldname": "library_transaction_section",
    "fieldtype": "Section Break",
    "label": "Library Transaction "
-  },
-  {
-   "fieldname": "article",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "label": "Article",
-   "options": "Article",
-   "reqd": 1
   },
   {
    "fieldname": "library_member",
@@ -85,12 +77,6 @@
    "read_only": 1
   },
   {
-   "fetch_from": "article.available_quantity",
-   "fieldname": "available_copies",
-   "fieldtype": "Int",
-   "label": "Available copies "
-  },
-  {
    "fieldname": "column_break_gpct",
    "fieldtype": "Column Break"
   },
@@ -100,14 +86,24 @@
    "in_preview": 1,
    "label": "Membership End Date ",
    "read_only": 1
+  },
+  {
+   "fieldname": "issued_article_details_section",
+   "fieldtype": "Section Break",
+   "label": "Issued Article Details"
+  },
+  {
+   "fieldname": "table_lcwn",
+   "fieldtype": "Table",
+   "options": "Issued Books"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-14 12:37:13.732030",
- "modified_by": "praveensekar223@gmail.com",
+ "modified": "2026-01-20 16:03:02.884446",
+ "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Library Transaction",
  "naming_rule": "Expression",

@@ -6,8 +6,10 @@ from frappe.model.document import Document
 
 
 class PenaltyPayment(Document):
+	
 	def on_submit(self):
 		self.fine_payment()
+		frappe.log_error("222222")
 
 	def fine_payment(self):
 		paid_amount = self.paid_amount

@@ -10,8 +10,12 @@ from datetime import date
 class LibraryMembership(Document):
     # check before submitting this document
     def on_submit(self):
+        if not self.payment_id and frappe.db.exits("Payment Entry",self.payment_id):
+            frappe.throw("First link the payment and the submit the payment.")
         payment_entry = frappe.get_doc("Payment Entry",self.payment_id)
-        payment_entry.submit()
+        if payment_entry.docstatus == 0:
+            payment_entry.submit()
+
     def before_submit(self):
         if not self.payment_id :
             frappe.throw("Please select the payment details.")
@@ -52,6 +56,24 @@ class LibraryMembership(Document):
             frappe.throw("There is an active membership for this member")
 
         self.to_date = frappe.utils.add_days(self.from_date,todate)
+
+@frappe.whitelist()
+def add_payment_id(payment_id,member_id):
+    frappe.db.set_value(
+    "Library Membership",
+    member_id,
+    {
+        "payment_id": payment_id
+    }
+    )
+
+    member_ship = frappe.get_doc("Library Membership",member_id)
+    member_ship.submit()
+
+
+
+
+
 
 
         # get loan period and compute to_date by adding loan_period to from_date

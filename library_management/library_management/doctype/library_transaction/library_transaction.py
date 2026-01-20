@@ -268,6 +268,7 @@ class LibraryTransaction(Document):
         article.status = "Issued" if article.available_quantity == 0 else "Available"
         article.save()
 
+
         frappe.msgprint(
             f"{self.article}, {self.no_of_books_issue} copies issued successfully."
         )
