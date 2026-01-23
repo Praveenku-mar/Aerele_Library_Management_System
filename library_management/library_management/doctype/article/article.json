@@ -78,6 +78,7 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "0",
    "fieldname": "issued_quantity",
    "fieldtype": "Int",
    "in_list_view": 1,
@@ -101,8 +102,8 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-01-12 16:30:57.907462",
- "modified_by": "praveensekar223@gmail.com",
+ "modified": "2026-01-23 15:43:00.697711",
+ "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Article",
  "naming_rule": "By fieldname",

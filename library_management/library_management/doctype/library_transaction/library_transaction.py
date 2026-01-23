@@ -155,6 +155,41 @@ from frappe.utils import add_days, date_diff, getdate
 
 
 class LibraryTransaction(Document):
+    def validate(self):
+        count = 0
+        if self.type == "Issue":
+            if len(self.article_tab) == 0:
+                frappe.throw("Add atleast one book.")
+            for article in self.article_tab:
+                print(article.issue_quantity)
+                count += article.issue_quantity
+            self.no_of_books_issue = count
+        else :
+            issued_books = self.collect_issued_book()
+            returned_books = self.collect_returned_books()
+            books_details = self.issued_returned_books(returned_books,issued_books)
+            frappe.log_error("1111111111",issued_books)
+            frappe.log_error("2222222222",returned_books)
+            frappe.log_error("3333333333",books_details)
+            print(books_details)
+            if len(books_details) == 0:
+                frappe.msgprint("No issued books, Thankyou")
+            returned = {
+                row.article : row.returned_quantity
+                for row in self.article_tab
+            }
+            self.set("article_tab",[])
+            
+            for books in books_details:
+                row = self.append("article_tab")
+                available_copy = frappe.db.get_value("Article",{
+                    "article_name" : books["article"]
+                },
+                "available_quantity")
+                row.article = books["article"]
+                row.available_copies = available_copy
+                row.issue_quantity = books["quantity"]   
+                row.returned_quantity = returned.get(books["article"],0)                   
 
     def before_save(self):
         if self.type == "Issue":
@@ -169,7 +204,6 @@ class LibraryTransaction(Document):
                 self.set_due_date(20)
             elif membership.membership_type == "Diamond":
                 self.set_due_date(30)
-
 
 
     def before_submit(self):
@@ -220,8 +254,7 @@ class LibraryTransaction(Document):
 
         if self.return_date > membership_to_date:
             self.return_date = membership_to_date
-
-
+        
 
     def validate_membership(self):
         membership = frappe.db.exists(
@@ -260,79 +293,90 @@ class LibraryTransaction(Document):
 
     # Book Issue
     def process_issue(self):
-        article = frappe.get_doc("Article", self.article)
+        
+        for articles in self.article_tab:
+            article = frappe.get_doc("Article",articles.article)
+            article.issued_quantity += articles.issue_quantity
+            article.available_quantity -= articles.issue_quantity
 
-        article.issued_quantity += self.no_of_books_issue
-        article.available_quantity -= self.no_of_books_issue
-
-        article.status = "Issued" if article.available_quantity == 0 else "Available"
-        article.save()
+            article.status = "Issued" if article.available_quantity == 0 else "Available"
+            article.save()
 
 
         frappe.msgprint(
-            f"{self.article}, {self.no_of_books_issue} copies issued successfully."
+            f"Issued successfully."
         )
 
     def validate_issue(self):
-        article = frappe.get_doc("Article", self.article)
+        # article = frappe.get_doc("Article", self.article)
+        for article in self.article_tab:
 
-        if self.no_of_books_issue <= 0:
-            frappe.throw("Issue quantity must be greater than zero")
+            if article.issue_quantity == 0:
+                frappe.throw(f"{article.article}, Issue quantity must be greater than zero")
 
-        if article.available_quantity < self.no_of_books_issue:
-            frappe.throw(
-                f"Only {article.available_quantity} copies are available"
-            )
+            if article.available_copies < article.issue_quantity:
+                frappe.throw(
+                f"{article.article}, Only {article.available_copies} copies are available"
+                )
 
     def rollback_issue(self):
-        article = frappe.get_doc("Article", self.article)
 
-        article.available_quantity += self.no_of_books_issue
-        article.issued_quantity -= self.no_of_books_issue
+        for articles in self.article_tab:
+            article = frappe.get_doc("Article",articles.article)
 
-        article.status = (
-            "Available" if article.issued_quantity == 0 else "Issued"
-        )
-        article.save()
+            article.available_quantity += articles.issue_quantity
+            article.issued_quantity -= articles.issue_quantity
+
+            article.status = (
+                "Available" if article.available_quantity == 0 else "Issued"
+            )
+            article.save()
 
     # Book Return
     def process_return(self):
-        article = frappe.get_doc("Article", self.article)
 
-        article.available_quantity += self.no_of_books_issue
-        article.issued_quantity -= self.no_of_books_issue
+        book_name = []
+        for articles in self.article_tab:
+            book_name.append(articles.article)
 
-        article.status = (
-            "Available" if article.issued_quantity == 0 else "Issued"
-        )
-        article.save()
+            article = frappe.get_doc("Article", articles.article)
+
+            article.available_quantity += articles.returned_quantity
+            article.issued_quantity -= articles.returned_quantity
+
+            article.status = (
+                "Available" if article.available_quantity != 0 else "Issued"
+            )
+            article.save()
 
         frappe.msgprint(
-            f"{self.article}, {self.no_of_books_issue} copies returned successfully"
-        )
+            f"Books returned successfully"
+            )
 
     def validate_return(self):
-        article = frappe.get_doc("Article", self.article)
-
-        if self.no_of_books_issue <= 0:
-            frappe.throw("Return quantity must be greater than zero")
-
-        if article.issued_quantity < self.no_of_books_issue:
-            frappe.throw("Cannot return more books than issued")
-
         if not self.date:
             frappe.throw("Returned date is required")
+        
+        for articles in self.article_tab:
 
+            # if articles.returned_quantity <= 0:
+            #     frappe.throw(f"{articles.article}, Return quantity must be greater than zero")
+
+            if articles.issue_quantity < articles.returned_quantity:
+                frappe.throw(f"{articles.article}, Cannot return more books than issued")
+
+        
     def rollback_return(self):
-        article = frappe.get_doc("Article", self.article)
+        for articles in self.article_tab:
+            article = frappe.get_doc("Article", articles.name)
 
-        article.available_quantity += self.no_of_books_issue
-        article.issued_quantity -= self.no_of_books_issue
+            article.available_quantity += articles.issue_quantity
+            article.issued_quantity -= articles.issue_quantity
 
-        article.status = (
-            "Available" if article.issued_quantity == 0 else "Issued"
-        )
-        article.save()
+            article.status = (
+                "Available" if article.available_quantity != 0 else "Issued"
+            )
+            article.save()
 
     # Penalty Calculation
     def penalty_calculation(self):
@@ -374,5 +418,110 @@ class LibraryTransaction(Document):
             total_fine,
         )
 
+    def collect_issued_book(self):
+        issued_books = frappe.get_all(
+            "Issued Books",
+            filters={
+                "parenttype": "Library Transaction",
+                "parentfield": "article_tab",
+                "parent": ["in", frappe.get_all(
+                    "Library Transaction",
+                    filters={
+                        "docstatus": 1,
+                        "type": "Issue",
+                        "library_member": self.library_member
+                    },
+                    pluck="name"
+                )]
+            },
+            fields=["article", "issue_quantity"]
+        )
 
-        #membership.save()
+        result = {}
+
+        for row in issued_books:
+            article = row["article"]
+            qty = row["issue_quantity"]
+
+            if article in result:
+                result[article] += qty
+            else:
+                result[article] = qty
+
+        final_list = [
+            {"article": article, "quantity": qty}
+            for article, qty in result.items()
+        ]
+
+        print(final_list)
+        return final_list
+    
+
+    def collect_returned_books(self):
+        returned_books = frappe.get_all(
+            "Issued Books",
+            filters={
+                "parenttype": "Library Transaction",
+                "parentfield": "article_tab",
+                "parent": ["in", frappe.get_all(
+                    "Library Transaction",
+                    filters={
+                        "docstatus": 1,
+                        "type": "Return",
+                        "library_member": self.library_member
+                    },
+                    pluck="name"
+                )]
+            },
+            fields=["article", "returned_quantity"]
+        )
+
+        result = {}
+
+        for row in returned_books:
+            article = row["article"]
+            qty = row["returned_quantity"]
+
+            if article in result:
+                result[article] += qty
+            else:
+                result[article] = qty
+
+        final_list = [
+            {"article": article, "quantity": qty}
+            for article, qty in result.items()
+        ]
+
+        print(final_list)
+
+        return final_list
+    
+    def issued_returned_books(self, returned_books, issued_books):
+        frappe.log_error("55555555555555")
+        result = {}
+
+        # Step 1: Add issued quantities
+        for row in issued_books:
+            article = row["article"]
+            qty = row["quantity"]
+
+            result[article] = result.get(article, 0) + qty
+
+        # Step 2: Subtract returned quantities
+        for row in returned_books:
+            article = row["article"]
+            qty = row["quantity"]
+
+            result[article] = result.get(article, 0) - qty
+
+        frappe.log_error("88888888",result)
+
+        # Step 3: Convert to list format
+        final_list = [
+            {"article": article, "quantity": qty}
+            for article, qty in result.items()
+            if qty > 0
+        ]
+        frappe.log_error("6666666666",final_list)
+        return final_list
+

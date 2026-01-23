@@ -17,7 +17,7 @@
   "no_of_books_issue",
   "is_returned",
   "issued_article_details_section",
-  "table_lcwn"
+  "article_tab"
  ],
  "fields": [
   {
@@ -38,9 +38,11 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Type ",
-   "options": "Issue\nReturn"
+   "options": "Issue\nReturn",
+   "reqd": 1
   },
   {
+   "default": "Today",
    "fieldname": "date",
    "fieldtype": "Date",
    "label": "Date"
@@ -60,7 +62,7 @@
    "fieldtype": "Int",
    "label": "No of books issue ",
    "non_negative": 1,
-   "reqd": 1
+   "read_only": 1
   },
   {
    "default": "0",
@@ -93,8 +95,9 @@
    "label": "Issued Article Details"
   },
   {
-   "fieldname": "table_lcwn",
+   "fieldname": "article_tab",
    "fieldtype": "Table",
+   "label": "Article Issue ",
    "options": "Issued Books"
   }
  ],
@@ -102,7 +105,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-20 16:03:02.884446",
+ "modified": "2026-01-23 11:32:47.180914",
  "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Library Transaction",
@@ -110,6 +113,7 @@
  "owner": "Administrator",
  "permissions": [
   {
+   "cancel": 1,
    "create": 1,
    "delete": 1,
    "email": 1,

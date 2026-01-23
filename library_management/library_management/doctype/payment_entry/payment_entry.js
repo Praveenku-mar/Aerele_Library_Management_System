@@ -15,15 +15,28 @@ frappe.ui.form.on("Payment Entry", {
 
             else{
                 frappe.call({
-                method : "library_management.library_management.doctype.library_membership.library_membership.add_payment_id",
-                args :{
-                    payment_id : frm.doc.name,
-                    member_id : frm.doc.member_id
-                },
-            })
+                    method : "library_management.library_management.doctype.library_membership.library_membership.add_payment_id",
+                    args : {
+                        payment_id : frm.doc.name,
+                        member_id : frm.doc.member_id
+                    }
+                })
+                
+                frappe.call({
+                    method : "library_management.library_management.doctype.library_member.library_member.send_mail",
+                    args : {
+                        member_id : frm.doc.member_name,
+                        membership_name : frm.doc.member_id
+                    }
+                }).then(() => {
+                    frappe.set_route(
+                        "Form",
+                        "Library Membership",
+                        frm.doc.member_id
+                    )
+                })
             }
             
         });
-
 	}
 });

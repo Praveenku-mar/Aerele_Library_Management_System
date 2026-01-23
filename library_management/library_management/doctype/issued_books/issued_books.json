@@ -9,7 +9,10 @@
   "issued_books_details_section",
   "article",
   "author",
-  "available_copies"
+  "available_copies",
+  "issue_quantity",
+  "returned_quantity",
+  "returned"
  ],
  "fields": [
   {
@@ -34,20 +37,46 @@
    "read_only": 1
   },
   {
-   "fetch_from": "article.total_number_of_books_available",
+   "fetch_from": "article.available_quantity",
    "fieldname": "available_copies",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Available Copies ",
    "non_negative": 1,
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.type == \"Return\"",
+   "fieldname": "returned_quantity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Returned Quantity ",
+   "mandatory_depends_on": "eval:doc.type == \"Return\"",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:doc.type == \"Issue\""
+  },
+  {
+   "default": "0",
+   "fieldname": "returned",
+   "fieldtype": "Check",
+   "label": "Returned "
+  },
+  {
+   "depends_on": "eval : doc.type == \"Issue\"",
+   "fieldname": "issue_quantity",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Issue Quantity",
+   "mandatory_depends_on": "eval : doc.type == \"Issue\"",
+   "non_negative": 1,
+   "read_only_depends_on": "eval : doc.type == \"Return\""
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-01-20 16:06:14.918526",
+ "modified": "2026-01-23 16:04:45.966971",
  "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Issued Books",

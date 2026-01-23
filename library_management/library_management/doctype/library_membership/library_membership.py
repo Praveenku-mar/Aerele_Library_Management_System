@@ -49,7 +49,7 @@ class LibraryMembership(Document):
                 "library_member": self.library_member,
                 "docstatus": DocStatus.submitted(),
                 # check if the membership's end date is later than this membership's start date
-                "to_date": (">", self.from_date),
+                # "to_date": (">", self.from_date),
             },
         )
         if exists:
@@ -69,6 +69,10 @@ def add_payment_id(payment_id,member_id):
 
     member_ship = frappe.get_doc("Library Membership",member_id)
     member_ship.submit()
+
+    # frappe.sendmail(recipients=['22bad098@gmail.com'], subject='My Subject', message='<p>Hello</p>')
+
+
 
 
 
