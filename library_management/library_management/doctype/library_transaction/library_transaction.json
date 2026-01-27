@@ -11,11 +11,14 @@
   "type",
   "date",
   "membership_end_date",
+  "issued_transaction_link",
   "column_break_gpct",
   "return_date",
+  "no_of_books_return",
   "amended_from",
   "no_of_books_issue",
   "is_returned",
+  "particially_return",
   "issued_article_details_section",
   "article_tab"
  ],
@@ -58,17 +61,17 @@
    "search_index": 1
   },
   {
+   "depends_on": "eval: doc.type == \"Issue\"",
    "fieldname": "no_of_books_issue",
    "fieldtype": "Int",
    "label": "No of books issue ",
-   "non_negative": 1,
-   "read_only": 1
+   "non_negative": 1
   },
   {
    "default": "0",
    "fieldname": "is_returned",
    "fieldtype": "Check",
-   "label": "Is returned?"
+   "label": "Fully Return "
   },
   {
    "fieldname": "return_date",
@@ -99,13 +102,32 @@
    "fieldtype": "Table",
    "label": "Article Issue ",
    "options": "Issued Books"
+  },
+  {
+   "default": "0",
+   "fieldname": "particially_return",
+   "fieldtype": "Check",
+   "label": "Partially returned"
+  },
+  {
+   "fieldname": "issued_transaction_link",
+   "fieldtype": "Link",
+   "label": "Issued Transaction Link",
+   "options": "Library Transaction"
+  },
+  {
+   "depends_on": "eval: doc.type == \"Return\"",
+   "fieldname": "no_of_books_return",
+   "fieldtype": "Int",
+   "label": "No of books return ",
+   "non_negative": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-01-23 11:32:47.180914",
+ "modified": "2026-01-27 17:19:27.468732",
  "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Library Transaction",
