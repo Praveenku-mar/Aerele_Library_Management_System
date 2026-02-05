@@ -135,7 +135,9 @@ doctype_js = {
 # Override standard doctype classes
 
 # override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
+# 	#"ToDo": "custom_app.overrides.CustomToDo"
+#     "User" : "library_management.override.CustomUser"
+
 # }
 
 # Document Events
@@ -184,9 +186,9 @@ after_migrate = [
 # Overriding Methods
 # ------------------------------
 #
-# override_whitelisted_methods = {
-# 	"frappe.desk.doctype.event.event.get_events": "library_management.event.get_events"
-# }
+override_whitelisted_methods = {
+	"frappe.core.doctype.user.get_all_roles": "library_management.override.get_all_roles"
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

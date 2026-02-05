@@ -8,7 +8,8 @@ from frappe.utils.file_manager import save_file
 
 
 class LibraryMember(Document):
-	pass
+	def validate(self):
+		self.full_name = (self.first_name + " " + self.last_name)
 
 
 @frappe.whitelist()

@@ -7,7 +7,8 @@
  "field_order": [
   "library_settings_section",
   "loan_period",
-  "maximum_number_of_issued_articles"
+  "maximum_number_of_issued_articles",
+  "type"
  ],
  "fields": [
   {
@@ -25,13 +26,19 @@
    "fieldname": "maximum_number_of_issued_articles",
    "fieldtype": "Int",
    "label": "Maximum Number of Issued Articles"
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Select",
+   "label": "Type",
+   "options": "Issue\nReturn"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-01-09 17:12:15.581632",
+ "modified": "2026-02-04 11:03:36.495020",
  "modified_by": "Administrator",
  "module": "Library Management",
  "name": "Library Settings",

@@ -29,6 +29,18 @@ frappe.ui.form.on("Library Membership", {
 
             });
         }
+        // frappe.ui.form.ControlLink.link_options = function(link){
+        //     return[{
+        //         html: ""
+        //         + " "
+        //         + __("Add custom link")
+        //         + "",
+        //         label: __("add_custom_link"),
+        //         value: "add_custom_link",
+        //         action :()=>{frappe.msgprint("Link is clicked")}
+        //     }
+        //     ];
+        // }
         frm.add_custom_button(("Generate Invoice"), () => {
             frappe.call({
                 method: "library_management.library_management.doctype.library_member.library_member.generate_invoice",

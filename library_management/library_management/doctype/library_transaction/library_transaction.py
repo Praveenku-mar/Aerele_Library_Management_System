@@ -27,16 +27,16 @@ class LibraryTransaction(Document):
 
     def before_save(self):
         if self.type == "Issue":
-            membership = frappe.get_doc("Library Membership",
+            membership = frappe.db.get_value("Library Membership",
                     {
                         "library_member":self.library_member,
-                    }
+                    },'membership_type'
             )
-            if membership.membership_type == "Silver":
+            if membership == "Silver":
                 self.set_due_date(15)
-            elif membership.membership_type == "Gold":
+            elif membership== "Gold":
                 self.set_due_date(20)
-            elif membership.membership_type == "Diamond":
+            else:
                 self.set_due_date(30)
 
 
@@ -214,6 +214,8 @@ class LibraryTransaction(Document):
             if articles.issue_quantity < articles.returned_quantity:
                 frappe.throw(f"{articles.article}, Cannot return more books than issued")
         for parent in parents:
+
+            #self.stock_update_after_return(parent)
             frappe.db.set_value("Library Transaction",parent,"issued_transaction_link",self.name)
 
         
@@ -446,5 +448,10 @@ class LibraryTransaction(Document):
             "available_quantity":available
         })
 
+    # def stock_update_after_return(self,parents):
+    #     for parent in parents:
+    #         library = frappe.get_value("Library Transaction",parent,"article_tab")
+    #         frappe.log_error("1111111",library)
 
+        
 
