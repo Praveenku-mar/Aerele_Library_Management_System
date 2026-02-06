@@ -25,8 +25,8 @@ def issue():
 
 @frappe.whitelist(allow_guest = True)
 def my_function():
-	message = _("Continue")
-	return message
+
+	return frappe.db.get_value("Library Transaction","LT-0176",'article_tab[1].article')
     # message = _("continue")  # Will be replaced with "إستكمال" for Arabic users
 
 	# return message
